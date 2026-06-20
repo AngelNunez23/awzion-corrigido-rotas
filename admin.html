@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — Awzion Digital</title>
+  <link rel="stylesheet" href="admin.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">▲</div>
+        <div>
+          <div class="logo-main">AWZION</div>
+          <div class="logo-sub">ADMIN PANEL</div>
+        </div>
+      </div>
+      <h2>Acesso Administrativo</h2>
+      <div id="loginError" class="login-error" style="display:none"></div>
+      <div class="login-field">
+        <label>Usuário</label>
+        <div class="input-icon"><i class="fas fa-user"></i><input type="text" id="loginUser" placeholder="admin" autocomplete="username"/></div>
+      </div>
+      <div class="login-field">
+        <label>Senha</label>
+        <div class="input-icon"><i class="fas fa-lock"></i><input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"/></div>
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Entrar
+      </button>
+      <p class="login-note">Acesso restrito a administradores Awzion Digital</p>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="app" id="appShell" style="display:none">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">▲</div>
+        <div>
+          <div class="logo-main">AWZION</div>
+          <div class="logo-sub">DIGITAL</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+          <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-page="agendamentos" onclick="showPage('agendamentos')">
+          <i class="fas fa-calendar-check"></i><span>Agendamentos</span>
+          <span class="badge" id="badgePendente">0</span>
+        </a>
+        <a class="nav-item" data-page="calendario" onclick="showPage('calendario')">
+          <i class="fas fa-calendar-days"></i><span>Calendário</span>
+        </a>
+        <a class="nav-item" data-page="automacoes" onclick="showPage('automacoes')">
+          <i class="fas fa-robot"></i><span>Automação</span>
+        </a>
+        <a class="nav-item" data-page="relatorios" onclick="showPage('relatorios')">
+          <i class="fas fa-chart-pie"></i><span>Relatórios</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" class="nav-item">
+          <i class="fas fa-external-link-alt"></i><span>Ver Site</span>
+        </a>
+        <a class="nav-item logout" onclick="doLogout()">
+          <i class="fas fa-sign-out-alt"></i><span>Sair</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+      <!-- Topbar -->
+      <div class="topbar">
+        <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-right">
+          <span class="topbar-date" id="topbarDate"></span>
+          <div class="topbar-user"><i class="fas fa-user-circle"></i> Admin</div>
+        </div>
+      </div>
+
+      <!-- PAGE: DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <button class="btn-refresh" onclick="loadDashboard()"><i class="fas fa-sync-alt"></i> Atualizar</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="fas fa-calendar-alt"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiTotal">—</div>
+              <div class="kpi-label">Total de Agendamentos</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon gold"><i class="fas fa-sun"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiHoje">—</div>
+              <div class="kpi-label">Hoje</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fas fa-clock"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiPendentes">—</div>
+              <div class="kpi-label">Pendentes</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiConfirmados">—</div>
+              <div class="kpi-label">Confirmados</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon purple"><i class="fas fa-star"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiConcluidos">—</div>
+              <div class="kpi-label">Concluídos</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon red"><i class="fas fa-times-circle"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiCancelados">—</div>
+              <div class="kpi-label">Cancelados</div>
+            </div>
+          </div>
+        
+          <div class="kpi-card premium-kpi">
+            <div class="kpi-icon gold"><i class="fas fa-sack-dollar"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiReceita">—</div>
+              <div class="kpi-label">Receita Estimada</div>
+            </div>
+          </div>
+          <div class="kpi-card premium-kpi">
+            <div class="kpi-icon blue"><i class="fas fa-users"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiClientes">—</div>
+              <div class="kpi-label">Clientes Únicos</div>
+            </div>
+          </div>
+          <div class="kpi-card premium-kpi">
+            <div class="kpi-icon purple"><i class="fas fa-star-half-stroke"></i></div>
+            <div class="kpi-info">
+              <div class="kpi-num" id="kpiAvaliacao">—</div>
+              <div class="kpi-label">Avaliação Geral</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Agendamentos por Mês</div>
+            <canvas id="chartMes" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Por Serviço</div>
+            <canvas id="chartServico" height="200"></canvas>
+          </div>
+        </div>
+
+        <!-- Charts row 2 -->
+        <div class="charts-grid charts-grid-2">
+          <div class="chart-card">
+            <div class="chart-title">Status dos Agendamentos</div>
+            <div class="donut-wrap"><canvas id="chartStatus" height="220"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Por País</div>
+            <div class="donut-wrap"><canvas id="chartPais" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Recent bookings -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h3>Agendamentos Recentes</h3>
+            <a onclick="showPage('agendamentos')" class="ver-todos">Ver todos →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="recentTable">
+              <thead><tr><th>#</th><th>Nome</th><th>Serviço</th><th>País</th><th>Status</th><th>Data</th></tr></thead>
+              <tbody id="recentBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /page-dashboard -->
+
+      <!-- PAGE: AGENDAMENTOS -->
+      <div class="page" id="page-agendamentos">
+        <div class="page-header">
+          <h1>Agendamentos</h1>
+          <button class="btn-refresh" onclick="loadAgendamentos()"><i class="fas fa-sync-alt"></i> Atualizar</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar por nome, email, telefone ou código..." oninput="debounceSearch()"/>
+          <button class="btn-save" onclick="exportPdf()"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+          <button class="btn-action" onclick="criarBackup()"><i class="fas fa-database"></i> Backup</button>
+          <select id="filterStatus" class="filter-select" onchange="loadAgendamentos()">
+            <option value="">Todos os status</option>
+            <option value="pendente">Pendente</option>
+            <option value="confirmado">Confirmado</option>
+            <option value="concluido">Concluído</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+
+        <div class="section-card">
+          <div class="table-wrap">
+            <table class="data-table" id="agTable">
+              <thead>
+                <tr>
+                  <th>#</th><th>Nome</th><th>Contato</th><th>Serviço</th>
+                  <th>País</th><th>Horário Pref.</th><th>Status</th><th>Data</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="agBody">
+                <tr><td colspan="9" class="loading-cell"><i class="fas fa-spinner fa-spin"></i> Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div><!-- /page-agendamentos -->
+
+
+      <!-- PAGE: CALENDÁRIO -->
+      <div class="page" id="page-calendario">
+        <div class="page-header">
+          <h1>Calendário Visual</h1>
+          <div class="actions-row"><button class="btn-refresh" onclick="loadCalendar()"><i class="fas fa-sync-alt"></i> Atualizar</button></div>
+        </div>
+        <div class="section-card calendar-card">
+          <div id="calendar"></div>
+        </div>
+        <div class="section-card">
+          <div class="section-card-header"><h3>Horários ocupados hoje</h3></div>
+          <div id="busySlots" class="busy-list">Carregando...</div>
+        </div>
+      </div>
+
+      <!-- PAGE: AUTOMAÇÕES -->
+      <div class="page" id="page-automacoes">
+        <div class="page-header"><h1>Automação</h1></div>
+        <div class="section-card automation-panel">
+          <h3>Confirmação automática</h3>
+          <p>Mensagem enviada/registrada quando o cliente agenda:</p>
+          <div class="message-preview">💄 Seu agendamento foi recebido com sucesso.<br>Em breve entraremos em contato.</div>
+          <button class="btn-save" onclick="processarLembretes()"><i class="fas fa-bell"></i> Processar lembretes 24h / 2h</button>
+          <p class="hint">Para envio automático real por e-mail, configure SMTP_HOST, SMTP_USER, SMTP_PASS e SMTP_FROM no servidor. Para WhatsApp oficial, conecte uma API como Z-API, Twilio ou Meta Cloud API.</p>
+        </div>
+      </div>
+
+      <!-- PAGE: RELATÓRIOS -->
+      <div class="page" id="page-relatorios">
+        <div class="page-header"><h1>Relatórios</h1></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Crescimento Mensal</div>
+            <canvas id="chartRelMes" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Serviços Mais Solicitados</div>
+            <canvas id="chartRelServico" height="220"></canvas>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Distribuição por Status</div>
+            <div class="donut-wrap"><canvas id="chartRelStatus" height="220"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Agendamentos por País</div>
+            <div class="donut-wrap"><canvas id="chartRelPais" height="220"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: DETALHES -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modalTitle">Agendamento</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <select id="modalStatus" class="filter-select">
+          <option value="pendente">Pendente</option>
+          <option value="confirmado">Confirmado</option>
+          <option value="concluido">Concluído</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+        <button class="btn-save" id="modalSaveBtn">Salvar Status</button>
+        <button class="btn-delete" id="modalDeleteBtn">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
