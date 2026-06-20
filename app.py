@@ -31,9 +31,9 @@ CORS(app)
 
 DB_PATH = 'awzion.db'
 BACKUP_DIR = 'backups'
-SECRET_KEY = os.environ.get('AWZION_SECRET_KEY', 'troque-esta-chave-em-producao-awzion-2026')
-ADMIN_USER = os.environ.get('AWZION_ADMIN_USER', 'admin')
-ADMIN_PASS = os.environ.get('AWZION_ADMIN_PASS', 'awzion2025')
+SECRET_KEY = os.environ.get('AWZION_SECRET_KEY')
+ADMIN_USER = os.environ.get('AWZION_ADMIN_USER')
+ADMIN_PASS = os.environ.get('AWZION_ADMIN_PASS')
 ADMIN_PASS_HASH = os.environ.get('AWZION_ADMIN_PASS_HASH')
 LOGIN_ATTEMPTS = {}
 SERVICE_PRICES = {
