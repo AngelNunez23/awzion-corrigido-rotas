@@ -475,6 +475,7 @@ function formatServico(s) {
   const map = {
     'landing-page': 'Landing Page',
     'site-profissional': 'Site Profissional',
+    'site-premium-agendamento': 'Site Premium + Agendamento',
     'automacao-whatsapp': 'Automação WhatsApp',
     'ecommerce': 'E-commerce',
     'multicalculo': 'Multicálculo',

@@ -37,13 +37,16 @@ ADMIN_PASS = os.environ.get('AWZION_ADMIN_PASS')
 ADMIN_PASS_HASH = os.environ.get('AWZION_ADMIN_PASS_HASH')
 LOGIN_ATTEMPTS = {}
 SERVICE_PRICES = {
-    'landing-page': 500,
-    'site-profissional': 800,
-    'automacao-whatsapp': 350,
-    'ecommerce': 1200,
-    'multicalculo': 700,
-    'business-system': 1500,
-    'outro': 500,
+    # Valores em R$ usados para calcular a Receita Estimada no dashboard.
+    # Mantém o painel com o valor correto quando alguém envia um agendamento.
+    'landing-page': 700,
+    'site-profissional': 1200,
+    'site-premium-agendamento': 2000,
+    'automacao-whatsapp': 900,
+    'ecommerce': 2500,
+    'multicalculo': 500,
+    'business-system': 1000,
+    'outro': 0,
 }
 CONFIRM_MSG = '💄 Seu agendamento foi recebido com sucesso.\nEm breve entraremos em contato.'
 
